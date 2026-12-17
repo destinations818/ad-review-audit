@@ -1,10 +1,26 @@
-# Ad Review Audit
+# Ad Integrity Evaluation Toolkit
 
 Compare ad review queues at the same manual review capacity and see how annotator disagreement changes the comparison. The command-line tool takes existing scores and reviewer votes or vote shares as a CSV. It reports how many reference-positive items each queue covers, the expected yield of a random queue, and the range of outcomes when scores tie at the cutoff.
 
-## Run the example
+## Try the demo
 
-Use Python 3.9 or later. The command uses the standard library.
+From a checkout, run this command with Python 3.9 or later. The example uses the bundled synthetic CSV and runs offline with the standard library.
+
+```sh
+python3 demo.py
+```
+
+The command prints the [example report](examples/demo-report.md). It compares two rankings at budgets of two and three reviews, under two interpretations of a majority vote.
+
+Run the [500-ad public-data case study](examples/bad-ads-study.md) with internet access. This downloads the aggregate CSV from the original researchers at a pinned revision and checks its Git blob hash.
+
+```sh
+python3 demo.py --public-study
+```
+
+At a budget of 50, changing how exactly half the raters are counted reverses which queue has more hits under the default tie-break rule. The strict-majority tie ranges overlap. The study uses survey perceptions from the same respondents as scores and reference labels. For an operational decision, collect an independent reference sample.
+
+## Run it on your data
 
 ```sh
 python3 audit.py examples/synthetic.csv \
@@ -12,19 +28,6 @@ python3 audit.py examples/synthetic.csv \
   --score current_score --score candidate_score \
   --budget 3 --rule '>=0.5' --rule '>0.5'
 ```
-
-The synthetic data produces this comparison for a three-item queue.
-
-| Reference rule | Ranking | Reference positives | Hits | Cutoff tie range |
-|---|---|---:|---:|---:|
-| At least half | Current | 4 | 2 | 2–3 |
-| At least half | Candidate | 4 | 2 | 2–2 |
-| Strict majority | Current | 2 | 1 | 1–2 |
-| Strict majority | Candidate | 2 | 1 | 1–1 |
-
-For a larger example, see the [500-ad public-data case study](examples/bad-ads-study.md).
-
-## Run it on your data
 
 - Use one row per eligible item. The default ID column is `item_id`. Override with `--id COLUMN`.
 - Choose `--vote-columns POSITIVE TOTAL` for integer vote counts or `--share-column COLUMN` for decimal shares from 0 to 1. Counts preserve exact fractions even when the share would be rounded in a spreadsheet.
@@ -45,6 +48,8 @@ For a larger example, see the [500-ad public-data case study](examples/bad-ads-s
 For a cutoff with `s` open slots, `p` tied positives, and `q` tied negatives, the tie contributes from `max(0, s - q)` to `min(s, p)` hits. Items strictly above the cutoff contribute the same hits in both cases. This range describes sensitivity to the ordering of tied items.
 
 Use separate review outcomes and scores when evaluating a model. If the input cohort contains only previously flagged ads, coverage applies to that cohort. For a decision about deployment, use a held-out evaluation sample, a consistent review policy, and independently adjudicated outcomes where available.
+
+For estimating the violation rate among ads that already passed review, see [Ad Review Sampling](https://github.com/destinations818/ad-review-sampling).
 
 ## Related work
 

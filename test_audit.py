@@ -70,6 +70,15 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(bad_budget.returncode, 2)
         self.assertIn("between 1 and 8", bad_budget.stderr)
 
+    def test_offline_demo_reproduces_checked_in_report_from_another_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "demo.py")],
+                cwd=directory, check=True, capture_output=True, text=True, encoding="utf-8",
+            )
+        expected = (ROOT / "examples" / "demo-report.md").read_text(encoding="utf-8")
+        self.assertEqual(result.stdout, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,7 +12,13 @@ Bracketed values give the possible hit counts if ads with equal scores at the cu
 
 ## Reproduce
 
-Obtain `opinion_label_dist_norm.csv` from the authors and run the command below from the project directory. The source file used here has Git blob ID `a554c1a00cf80117ac17ef364a2d833e0af9dd62`. [Source CSV](https://github.com/eric-zeng/chi-bad-ads-data/blob/main/data/opinion_label_dist_norm.csv)
+From the project directory, use Python 3.9 or later with internet access.
+
+```sh
+python3 demo.py --public-study
+```
+
+The demo downloads the aggregate CSV from a pinned source revision and verifies Git blob ID `a554c1a00cf80117ac17ef364a2d833e0af9dd62`. If you already have the CSV, the commands below use your local copy. [Source CSV](https://github.com/eric-zeng/chi-bad-ads-data/blob/9dd424e1ed4ec6a781d25f0d4a3ba97fbe3c3e40/data/opinion_label_dist_norm.csv)
 
 ```sh
 git hash-object /path/to/opinion_label_dist_norm.csv
